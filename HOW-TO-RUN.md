@@ -2,6 +2,7 @@
 
 Everything runs on this laptop with its **own** PostgreSQL and MySQL databases.
 Nothing connects to the live databases. The databases start **empty**.
+## 0. USE YOUR OWN API KEYS 
 
 ## 1. Install Docker Desktop (one time)
 Download from https://www.docker.com/products/docker-desktop/ and install it.
