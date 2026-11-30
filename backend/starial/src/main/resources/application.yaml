@@ -1,0 +1,75 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: starial
+
+  # --- 1. DATASOURCE CONFIGURATION ---
+  datasource:
+    primary:
+      jdbc-url: ${PRIMARY_DB_URL}
+      username: ${PRIMARY_DB_USERNAME}
+      password: ${PRIMARY_DB_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+
+    secondary:
+      jdbc-url: ${SECONDARY_DB_URL}
+      username: ${SECONDARY_DB_USERNAME}
+      password: ${SECONDARY_DB_PASSWORD}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      hikari:
+        connection-test-query: SELECT 1
+        max-lifetime: 300000        # FIX: 5 min — safely below MySQL wait_timeout (default 8 min on Hostinger)
+        idle-timeout: 180000        # 3 min — reclaim idle connections before they go stale
+        keepalive-time: 60000       # 1 min — actively pings idle connections to prevent stale state
+        maximum-pool-size: 5
+        minimum-idle: 2
+        validation-timeout: 3000   # fail fast on bad connections
+        connection-timeout: 20000  # 20 sec — time to wait for a connection from pool
+
+  # --- 2. JPA Settings ---
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # --- 3. File Upload Limits ---
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  # --- 4. Security ---
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: email, profile
+            redirect-uri: "{baseUrl}/login/oauth2/code/google"
+
+# --- Custom Properties ---
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME}
+  api-key: ${CLOUDINARY_API_KEY}
+  api-secret: ${CLOUDINARY_API_SECRET}
+
+gemini:
+  api:
+    key: ${GEMINI_API_KEY}
+    url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent
+    pincode:
+      url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+
+jwt:
+  secret: ${JWT_SECRET}
+
+app:
+  # Defaults to http://localhost:5173 if FRONTEND_URL is not provided in Docker
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}

@@ -1,0 +1,16 @@
+# Build artifacts (Docker will build its own target folder)
+target/
+*.jar
+*.war
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Git
+.git/
+.gitignore
+
+# Other
+HELP.md

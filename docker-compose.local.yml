@@ -1,0 +1,103 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# LOCAL setup — runs everything on THIS laptop with its OWN databases.
+# Nothing here connects to the live Neon / Hostinger databases.
+#
+#   Start:  docker compose -f docker-compose.local.yml up --build
+#   Stop:   docker compose -f docker-compose.local.yml down
+#   Wipe DB data too:  docker compose -f docker-compose.local.yml down -v
+# ─────────────────────────────────────────────────────────────────────────────
+services:
+
+  # ── Local PostgreSQL (replaces Neon) ──────────────────────────────────────
+  postgres:
+    image: postgres:17-alpine
+    container_name: starial-local-postgres
+    environment:
+      POSTGRES_DB: starial
+      POSTGRES_USER: starial
+      POSTGRES_PASSWORD: starial_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U starial -d starial"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ── Local MySQL (replaces Hostinger) ──────────────────────────────────────
+  mysql:
+    image: mysql:8.4
+    container_name: starial-local-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: starial_local
+      MYSQL_USER: starial_local
+      MYSQL_PASSWORD: starial_local_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
+      - ./backend/starial/local-mysql-setup.sql:/docker-entrypoint-initdb.d/01-setup.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # ── Backend: Spring Boot ──────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend/starial
+      dockerfile: Dockerfile
+    container_name: starial-local-backend
+    ports:
+      - "8080:8080"
+    environment:
+      PRIMARY_DB_URL: jdbc:postgresql://postgres:5432/starial
+      PRIMARY_DB_USERNAME: starial
+      PRIMARY_DB_PASSWORD: starial_pass
+      PRIMARY_DDL_AUTO: update
+
+      SECONDARY_DB_URL: jdbc:mysql://mysql:3306/starial_local?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SECONDARY_DB_USERNAME: starial_local
+      SECONDARY_DB_PASSWORD: starial_local_pass
+      SECONDARY_DDL_AUTO: update
+
+      FRONTEND_URL: http://localhost:5173
+
+      # API keys come from the .env file next to this compose file
+      GOOGLE_CLIENT_ID:      ${GOOGLE_CLIENT_ID:-not-set}
+      GOOGLE_CLIENT_SECRET:  ${GOOGLE_CLIENT_SECRET:-not-set}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-not-set}
+      CLOUDINARY_API_KEY:    ${CLOUDINARY_API_KEY:-not-set}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-not-set}
+      GEMINI_API_KEY:        ${GEMINI_API_KEY:-not-set}
+      # gemini-2.5-* is no longer available to new API keys; 3.8-flash has a free tier
+      GEMINI_API_URL:        ${GEMINI_API_URL:-https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent}
+      GEMINI_PINCODE_URL:    ${GEMINI_PINCODE_URL:-https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent}
+      # Free Gemini keys can't use Google Search grounding -> analyse from the photo only
+      GEMINI_SEARCH_ENABLED: ${GEMINI_SEARCH_ENABLED:-false}
+      GEMINI_THINKING_BUDGET: ${GEMINI_THINKING_BUDGET:-0}
+      JWT_SECRET:            ${JWT_SECRET:-5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+
+  # ── Frontend: React + Nginx ───────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend/iccs-starial
+      dockerfile: Dockerfile
+    container_name: starial-local-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  mysqldata:

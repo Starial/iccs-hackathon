@@ -1,0 +1,35 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "An eye-level shot captures a resume of a female, with her name printed on the top and the columns having information about her education, internship, skills, experience, personal details, and a declaration.",
+            "thoughtSignature": "EmAKXgFpFH0TKUkvJaF2kuqQzpxaDI7zcRMTO/X1AliqFyZFDmu21eD3jEl9l9tJp0gjTz66nYUs3zJbTNanM8tJc/8Y1t5uqG5b7zAcmMVzza9BrmtNyUdkO8iNNwoRTag="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 1081,
+    "candidatesTokenCount": 41,
+    "totalTokenCount": 1122,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 6
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1075
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "ITr3ave0PIKK694P8qbvkAs"
+}

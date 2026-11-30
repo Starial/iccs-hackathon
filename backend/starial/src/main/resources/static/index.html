@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Starial</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column; /* Changed to column to stack cards */
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f6f8;
+            margin: 0;
+            gap: 20px; /* Space between cards */
+        }
+        .card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 320px;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            margin-top: 0;
+        }
+        p {
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+            cursor: pointer;
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+        }
+        .google-btn {
+            background-color: #ffffff;
+            color: #757575;
+        }
+        .google-btn:hover {
+            background-color: #f1f1f1;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .action-btn {
+            background-color: #6200ea;
+            color: white;
+            border: none;
+            margin-top: 10px;
+        }
+        .action-btn:hover {
+            background-color: #3700b3;
+        }
+        .google-icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+        }
+        input[type="file"] {
+            margin-bottom: 15px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Welcome to Starial</h2>
+    <p>Sign in to manage your account</p>
+
+    <a href="http://localhost:8080/oauth2/authorization/google" class="btn google-btn">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google Logo" class="google-icon">
+        Sign in with Google
+    </a>
+</div>
+
+<div class="card">
+    <h2>AI Product Data</h2>
+    <p>Upload an image to generate JSON</p>
+
+    <form action="http://localhost:8080/api/generate-product-data" method="POST" enctype="multipart/form-data">
+        <input type="file" name="image" accept="image/*" required>
+        <button type="submit" class="btn action-btn">Generate Data</button>
+    </form>
+</div>
+
+</body>
+</html>
